@@ -1,10 +1,15 @@
+# Build output
 build/
+main
+
+# Third-party libraries
 or-tools/
+
+# Puzzle inputs
+/inputs/
 input
 input.txt
 input_test*
 graph.txt
 points.txt
 20??_??.txt
-main
-/inputs/
