@@ -13,3 +13,6 @@ input_test*
 graph.txt
 points.txt
 20??_??.txt
+
+# Editor files (Vim swap files)
+*.sw?
