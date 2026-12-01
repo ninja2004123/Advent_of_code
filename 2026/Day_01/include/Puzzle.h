@@ -10,8 +10,8 @@ public:
 	void parsePart1(const std::string &path);
 	void parsePart2(const std::string &path);
 
-	std::string solvePart1() const;
-	std::string solvePart2() const;
+	long long solvePart1() const;
+	long long solvePart2() const;
 
 	// For testing with specific lines instead of an input file.
 	void setLines(const std::vector<std::string> &lines);

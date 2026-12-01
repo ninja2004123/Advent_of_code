@@ -17,9 +17,9 @@ void Puzzle::parsePart2(const string &path)
 	lines = readLines(path);
 }
 
-string Puzzle::solvePart1() const
+long long Puzzle::solvePart1() const
 {
-	return to_string( multiplyItems(identifyMostCommonItems()) );
+	return multiplyItems( identifyMostCommonItems() );
 }
 
 vector<long long> Puzzle::identifyMostCommonItems() const
@@ -55,9 +55,9 @@ long long Puzzle::multiplyItems(const vector<long long> &items) const
 	return product;
 }
 
-string Puzzle::solvePart2() const
+long long Puzzle::solvePart2() const
 {
-	return to_string( multiplyItems( identifyLeastCommonItems() ));
+	return multiplyItems( identifyLeastCommonItems() );
 }
 
 vector<long long> Puzzle::identifyLeastCommonItems() const
