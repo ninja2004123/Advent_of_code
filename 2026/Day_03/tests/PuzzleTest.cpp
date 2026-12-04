@@ -150,3 +150,69 @@ TEST(Part1, BiggerGridsFromAoCPuzzleInput_RetunCorrectResults)
 }
 
 
+TEST_GROUP(Part2)
+{
+	Puzzle puzzle;
+};
+
+TEST(Part2, WhenGridIsTooSmall_ReturnsZeroSquares)
+{
+	puzzle.setLines({});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+	
+	puzzle.setLines({"#"});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+
+	puzzle.setLines({
+		"#########"
+	});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+	
+	puzzle.setLines({
+		"#",
+		"#",
+		"#",
+		"#"
+	});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+}
+
+TEST(Part2, MinimumSquareGrid_WithoutASquare_ReturnsZeroSquares)
+{
+	puzzle.setLines({
+		".#",
+		"##"
+	});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+}
+
+TEST(Part2, FourTreesButNotFormingASquare_ReturnsZeroSquares)
+{
+	puzzle.setLines({
+		"...",
+		"#.#",
+		".##"
+	});
+	CHECK_EQUAL(0, puzzle.solvePart2());
+}
+
+TEST(Part2, RotationOfBigTree_ReturnsOneSquare)
+{
+	puzzle.setLines({
+		".#...",
+		"....#",
+		".....",
+		"#....",
+		"...#."
+	});
+	CHECK_EQUAL(1, puzzle.solvePart2());
+
+	puzzle.setLines({
+		"..#..",
+		".....",
+		"#...#",
+		".....",
+		"..#..",
+	});
+	CHECK_EQUAL(1, puzzle.solvePart2());
+}
