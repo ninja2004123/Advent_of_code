@@ -29,36 +29,39 @@ long long Puzzle::solvePart1() const
 
 string Puzzle::find_smallest_repeating_sequence_that_makes_up(string barcode) const
 {
-	queue<string> queue;
-
-	queue.push("");
-	while (!queue.empty())
+	string smallest_repeating_sequence = "";
+	for (auto symbol : barcode)
 	{
-		string smallest_repeating_sequence = queue.front();
-		queue.pop();
-
-		string recreation = extend_sequence_to_length(smallest_repeating_sequence, barcode.size());
-		if (areIdentical(barcode, recreation))
-			return smallest_repeating_sequence;
+		smallest_repeating_sequence += symbol;
 		
-		if (smallest_repeating_sequence.size() >= barcode.size())
-			continue;
+		string reconstructed_barcode = replace_wildcards_with_upcoming_letter_if_exists(smallest_repeating_sequence, barcode);
+		
 
-		char symbol = barcode[smallest_repeating_sequence.size()];	
-		if (symbol == '?')
-		{
-			vector<char> options = {'r', 'o', 'g', 'b', 'y', 'v'};
-			for (char option : options)
-				queue.push(smallest_repeating_sequence + option);
-		}
-		else
-		{
-			queue.push(smallest_repeating_sequence + symbol);
-		}
+		string recreated = extend_sequence_to_length(reconstructed_barcode, barcode.size());
+		if (areIdentical(barcode, recreated))
+			return reconstructed_barcode;
 	}
-
+	
 	return barcode;
 }
+
+string Puzzle::replace_wildcards_with_upcoming_letter_if_exists(string sequence_with_wildcards, string barcode) const
+{
+	string sequence_without_wildcards = "";
+	for (size_t i = 0; i < sequence_with_wildcards.size(); i++)
+	{
+		size_t j = i;
+		while (j + sequence_with_wildcards.size() < barcode.size() && barcode[j] == '?')
+		{
+			j += sequence_with_wildcards.size();
+		}
+		
+		sequence_without_wildcards  += barcode[j];
+	}	
+
+	return sequence_without_wildcards;
+}
+
 
 string Puzzle::extend_sequence_to_length(string sequence, size_t length) const
 {
