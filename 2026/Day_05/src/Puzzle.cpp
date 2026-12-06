@@ -6,6 +6,7 @@
 #include <sstream>
 #include <queue>
 #include <set>
+#include <utility>
 
 std::ifstream Puzzle::openInput(const std::string &path)
 {
@@ -17,20 +18,15 @@ std::ifstream Puzzle::openInput(const std::string &path)
 	return file;
 }
 
-std::vector<std::string> Puzzle::parsePart1(std::istream &input)
+const std::vector<Puzzle::Instruction> &Puzzle::parse(std::istream &input)
 {
 	buttons.clear();
 	for (std::string button; input >> button; )
 	{
-		buttons.push_back(button);
+		buttons.push_back(parseButton(button));
 	}
 
 	return buttons;
-}
-
-std::vector<std::string> Puzzle::parsePart2(std::istream &input)
-{
-	return std::vector<std::string>();
 }
 
 uint64_t Puzzle::solvePart1() const
@@ -57,7 +53,7 @@ uint64_t Puzzle::solvePart1() const
 		for (const auto &button : buttons)
 		{
 			Microwave next(number);
-			next.press(parseButton(button));
+			next.press(button);
 			queue.push({next.getDisplayedNumber(), depth + 1});
 		}
 	}
@@ -67,7 +63,31 @@ uint64_t Puzzle::solvePart1() const
 
 uint64_t Puzzle::solvePart2() const
 {
-	return 0;
+	uint64_t sum = 0;
+
+	std::queue<uint64_t> queue;
+	std::set<uint64_t> visited;
+
+	queue.push(0);
+	while (!queue.empty())
+	{
+		const auto number = queue.front();
+		queue.pop();
+
+		if (!visited.insert(number).second)
+			continue;
+
+		sum += number;
+
+		for (const auto &button : buttons)
+		{
+			Microwave next(number, kDisplayLimit);
+			next.press(button);
+			queue.push(next.getDisplayedNumber());
+		}
+	}
+
+	return sum;
 }
 
 void Puzzle::Microwave::append(int32_t A)
@@ -127,12 +147,12 @@ Puzzle::Instruction Puzzle::parseButton(const std::string &button)
 
 	if (operation[0] == '*')
 	{
-		return Puzzle::Instruction(Puzzle::Operation::Multiply, std::stoull(operation.substr(1)));
+		return Puzzle::Instruction(Puzzle::Operation::Multiply, std::stoi(operation.substr(1)));
 	}
 	
 	if (operation[0] == '/')
 	{
-		return Puzzle::Instruction(Puzzle::Operation::Divide, std::stoull(operation.substr(1)));
+		return Puzzle::Instruction(Puzzle::Operation::Divide, std::stoi(operation.substr(1)));
 	}
 
 	const auto arrow = operation.find("->");
@@ -140,16 +160,17 @@ Puzzle::Instruction Puzzle::parseButton(const std::string &button)
 	{
 		return Puzzle::Instruction(
 				Puzzle::Operation::Replace,
-				std::stoull(operation.substr(0, arrow)),
-				std::stoull(operation.substr(arrow+2))
+				std::stoi(operation.substr(0, arrow)),
+				std::stoi(operation.substr(arrow+2))
 			);
 	}
 
-	return Puzzle::Instruction(Puzzle::Operation::Append, std::stoull(operation));
+	return Puzzle::Instruction(Puzzle::Operation::Append, std::stoi(operation));
 }
 
 void Puzzle::Microwave::press(const Instruction &instruction)
 {
+	uint64_t backup = displayed_number;
 	switch(instruction.operation)
 	{
 		case Operation::Append:
@@ -176,6 +197,9 @@ void Puzzle::Microwave::press(const Instruction &instruction)
 			bksp();
 			break;
 	}
+	
+	if (displayed_number > max_number)
+		displayed_number = backup;
 }
 
 uint64_t Puzzle::Microwave::getDisplayedNumber() const

@@ -13,19 +13,15 @@ TEST_GROUP(Puzzle)
 	Puzzle puzzle;
 };
 
-TEST(Puzzle, ParsesTheInputForPart1)
+TEST(Puzzle, ParsesTheInputIntoInstructions)
 {
 	std::istringstream input("[9] [*9]");
-	vector<string> buttons = puzzle.parsePart1(input);
+	const auto &buttons = puzzle.parse(input);
 	CHECK_EQUAL(2, buttons.size());
-	CHECK_EQUAL("[9]", buttons[0]);
-	CHECK_EQUAL("[*9]", buttons[1]);
-}
-
-TEST(Puzzle, ParsesTheInputForPart2)
-{
-	std::istringstream input("Test Input");
-	puzzle.parsePart2(input);
+	CHECK(buttons[0].operation == Puzzle::Operation::Append);
+	CHECK_EQUAL(9, buttons[0].a);
+	CHECK(buttons[1].operation == Puzzle::Operation::Multiply);
+	CHECK_EQUAL(9, buttons[1].a);
 }
 
 TEST(Puzzle, ThrowsWhenTheFileIsMissing)
@@ -33,69 +29,61 @@ TEST(Puzzle, ThrowsWhenTheFileIsMissing)
 	CHECK_THROWS(std::runtime_error, Puzzle::openInput(INPUT_FILE ".missing"));
 }
 
+static uint64_t press(Puzzle::Microwave &microwave, const char *button)
+{
+	microwave.press(Puzzle::parseButton(button));
+	return microwave.getDisplayedNumber();
+}
+
 TEST_GROUP(Part1)
 {
 	Puzzle puzzle;
+	Puzzle::Microwave microwave;
 };
 
 TEST(Part1, AppendInstruction_AppendsAToDisplay)
 {
-	puzzle.microwave.append(3);
-	CHECK_EQUAL(3, puzzle.microwave.getDisplayedNumber());
-
-	puzzle.microwave.append(3);
-	CHECK_EQUAL(33, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(3, press(microwave, "[3]"));
+	CHECK_EQUAL(33, press(microwave, "[3]"));
 }
 
 TEST(Part1, MultiplyInstruction_MultipliesDisplayByA)
 {
-	puzzle.microwave.multiply(11);
-	CHECK_EQUAL(0, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(0, press(microwave, "[*11]"));
 
-	puzzle.microwave.append(123);
-	puzzle.microwave.multiply(11);
-	CHECK_EQUAL(1353, puzzle.microwave.getDisplayedNumber());
+	Puzzle::Microwave started(123);
+	CHECK_EQUAL(1353, press(started, "[*11]"));
 }
 
 TEST(Part1, DivisionInstruction_DividesDisplayByAWhileFlooringResult)
 {
-	puzzle.microwave.append(118);
+	Puzzle::Microwave started(118);
 
-	puzzle.microwave.divide(7);
-	CHECK_EQUAL(16, puzzle.microwave.getDisplayedNumber());
-	
-	puzzle.microwave.divide(7);
-	CHECK_EQUAL(2, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(16, press(started, "[/7]"));
+	CHECK_EQUAL(2, press(started, "[/7]"));
 }
 
 TEST(Part1, ReplaceInstruction_ReplacesAllInstancesOfAWithB)
 {
-	puzzle.microwave.append(101);
+	Puzzle::Microwave started(101);
 
-	puzzle.microwave.replace(1, 8);
-	CHECK_EQUAL(808, puzzle.microwave.getDisplayedNumber());
-	
-	puzzle.microwave.replace(8, 1);
-	CHECK_EQUAL(101, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(808, press(started, "[1->8]"));
+	CHECK_EQUAL(101, press(started, "[8->1]"));
 }
 
 TEST(Part1, OCTInstruction_ReplacesDisplayedValueWithDigitsFromItsOctalRepresentation)
 {
-	puzzle.microwave.append(123);
+	Puzzle::Microwave started(123);
 
-	puzzle.microwave.oct();
-	CHECK_EQUAL(173, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(173, press(started, "[oct]"));
 }
 
 TEST(Part1, BKSPInstruction_RemovesLastCharacterOrFallsBackToZero)
 {
-	puzzle.microwave.append(26);
+	Puzzle::Microwave started(26);
 
-	puzzle.microwave.bksp();
-	CHECK_EQUAL(2, puzzle.microwave.getDisplayedNumber());
-	
-	puzzle.microwave.bksp();
-	CHECK_EQUAL(0, puzzle.microwave.getDisplayedNumber());
+	CHECK_EQUAL(2, press(started, "[bksp]"));
+	CHECK_EQUAL(0, press(started, "[bksp]"));
 }
 
 
@@ -122,39 +110,50 @@ TEST(Part1, ParseButton_RecognisesEveryButtonShape)
 
 TEST(Part1, Press_RunsTheMatchingInstruction)
 {
-	auto press = [this](const char *button)
-	{
-		puzzle.microwave.press(Puzzle::parseButton(button));
-		return puzzle.microwave.getDisplayedNumber();
-	};
-
-	CHECK_EQUAL(5, press("[5]"));
-	CHECK_EQUAL(45, press("[*9]"));
-	CHECK_EQUAL(15, press("[/3]"));
-	CHECK_EQUAL(95, press("[1->9]"));
-	CHECK_EQUAL(137, press("[oct]"));
-	CHECK_EQUAL(13, press("[bksp]"));
+	CHECK_EQUAL(5, press(microwave, "[5]"));
+	CHECK_EQUAL(45, press(microwave, "[*9]"));
+	CHECK_EQUAL(15, press(microwave, "[/3]"));
+	CHECK_EQUAL(95, press(microwave, "[1->9]"));
+	CHECK_EQUAL(137, press(microwave, "[oct]"));
+	CHECK_EQUAL(13, press(microwave, "[bksp]"));
 }
 
 TEST(Part1, FindsAllPossibleNumbersCreatedFromPressingEachButtonInThreeTries)
 {
 	std::istringstream input("[9] [*9] [/2] [1->9] [oct] [bksp]");
-	puzzle.parsePart1(input);
+	puzzle.parse(input);
 	
 	CHECK_EQUAL(4268, puzzle.solvePart1());
 }
 
 TEST_GROUP(Part2)
 {
+	Puzzle puzzle;
 };
 
 TEST(Part2, Press_DoesNothingWhenTheResultWouldExceedFourDigits)
 {
-	Puzzle::Microwave microwave(4096);
+	Puzzle::Microwave microwave(4096, Puzzle::kDisplayLimit);
 
 	microwave.press(Puzzle::parseButton("[*2]"));
 	CHECK_EQUAL(8192, microwave.getDisplayedNumber());
 
 	microwave.press(Puzzle::parseButton("[*2]"));
 	CHECK_EQUAL(8192, microwave.getDisplayedNumber());
+}
+
+TEST(Part2, Press_HasNoLimitUnlessOneIsGiven)
+{
+	Puzzle::Microwave microwave(8192);
+
+	microwave.press(Puzzle::parseButton("[*2]"));
+	CHECK_EQUAL(16384, microwave.getDisplayedNumber());
+}
+
+TEST(Part2, SumsEveryNumberReachableWithAnyNumberOfPresses)
+{
+	std::istringstream input("[9] [*9] [/2] [1->9] [oct] [bksp]");
+	puzzle.parse(input);
+
+	CHECK_EQUAL(35332647, puzzle.solvePart2());
 }
