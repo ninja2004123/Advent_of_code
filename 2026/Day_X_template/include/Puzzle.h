@@ -1,20 +1,21 @@
 #pragma once
 
+#include <cstdint>
+#include <istream>
 #include <string>
 #include <vector>
 
 class Puzzle
 {
 public:
-	// Both throw std::runtime_error if the file cannot be opened.
-	void parsePart1(const std::string &path);
-	void parsePart2(const std::string &path);
+	// Reads the puzzle input: the file in main, an std::istringstream in tests.
+	// Turn the text into the data the solvers need here, once, so they don't
+	// re-parse strings in their loops.
+	void parse(std::istream &input);
 
-	std::string solvePart1() const;
-	std::string solvePart2() const;
+	uint64_t solvePart1() const;
+	uint64_t solvePart2() const;
 
 private:
-	static std::vector<std::string> readLines(const std::string &path);
-
-	std::vector<std::string> lines;
+	std::vector<std::string> lines; // Filled by parse.
 };

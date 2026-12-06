@@ -3,6 +3,7 @@ add_executable(${DAY}_test)
 target_sources(${DAY}_test
 	PRIVATE
 		AllTests.cpp
+		InputTest.cpp
 		PuzzleTest.cpp
 )
 

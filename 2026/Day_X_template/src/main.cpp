@@ -1,14 +1,15 @@
+#include "Input.h"
 #include "Puzzle.h"
 
 #include <iostream>
 
 int main()
 {
+	std::ifstream input = Input::open(INPUT_FILE);
+
 	Puzzle puzzle;
+	puzzle.parse(input);
 
-	puzzle.parsePart1(INPUT_FILE);
 	std::cout << "Part 1: " << puzzle.solvePart1() << '\n';
-
-	puzzle.parsePart2(INPUT_FILE);
 	std::cout << "Part 2: " << puzzle.solvePart2() << '\n';
 }

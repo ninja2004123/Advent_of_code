@@ -1,40 +1,18 @@
 #include "Puzzle.h"
 
-#include <fstream>
-#include <stdexcept>
+#include "Input.h"
 
-void Puzzle::parsePart1(const std::string &path)
+void Puzzle::parse(std::istream &input)
 {
-	lines = readLines(path);
+	lines = Input::lines(input);
 }
 
-void Puzzle::parsePart2(const std::string &path)
+uint64_t Puzzle::solvePart1() const
 {
-	lines = readLines(path);
+	return 0;
 }
 
-std::string Puzzle::solvePart1() const
+uint64_t Puzzle::solvePart2() const
 {
-	return "0";
-}
-
-std::string Puzzle::solvePart2() const
-{
-	return "0";
-}
-
-std::vector<std::string> Puzzle::readLines(const std::string &path)
-{
-	std::ifstream file(path);
-	if (!file)
-	{
-		throw std::runtime_error("Cannot open " + path);
-	}
-
-	std::vector<std::string> result;
-	for (std::string line; std::getline(file, line);)
-	{
-		result.push_back(line);
-	}
-	return result;
+	return 0;
 }

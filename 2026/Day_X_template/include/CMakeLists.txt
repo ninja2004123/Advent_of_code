@@ -2,11 +2,13 @@ add_library(${DAY}_lib)
 
 target_sources(${DAY}_lib
 	PRIVATE
+		../src/Input.cpp
 		../src/Puzzle.cpp
 
 	PUBLIC
 		FILE_SET HEADERS
 		FILES
+			Input.h
 			Puzzle.h
 )
 
